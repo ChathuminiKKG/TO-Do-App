@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do App</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div id="app" class="container"></div>
+
+
+<script>
+let data = {};
+let currentDate = null;
+
+function saveData() {
+    localStorage.setItem("todoData", JSON.stringify(data));
+}
+
+function loadData() {
+    const saved = localStorage.getItem("todoData");
+    if (saved) data = JSON.parse(saved);
+}
+
+
+
+/* ----------Screen 01------------ */
+
+function renderDateList() {
+    let html = `<h2>Dates</h2>`;
+    Object.keys(data).sort().reverse().forEach(date => {
+        html += `
+            <div class="row" onclick="openDate('${date}')">
+                <span>${date}</span>
+                <button class="delete-btn" onclick="event.stopPropagation(); 
+                deleteDate('${date}')">X</button>
+            </div>
+        `;
+    });
+    html += `<div class="fab" onclick="addNewDate()">+</div>`;
+    document.getElementById("app").innerHTML = html;
+}
+
+function addNewDate() {
+    const date = prompt("Enter date: ");
+    if (date && !data[date]) {
+        data[date] = [];
+        saveData();
+        renderDateList();
+    }
+}
+
+function deleteDate(date) {
+    if (confirm("Delete this date and all its tasks?")) {
+        delete data[date];
+        saveData();
+        renderDateList();
+    }
+}
+
+
+
+/* ------------Screen 02--------------- */
+
+function openDate(date) {
+    currentDate = date;
+    renderTaskList();
+}
+
+function renderTaskList() {
+    let html = `<button class="back-btn" onclick="renderDateList()">Back</button>`;
+    html += `<h2>${currentDate}</h2>`;
+
+    data[currentDate].forEach((task, index) => {
+        html += `
+            <div class="task">
+                <input type="checkbox" ${task.done ? "checked" : ""} onclick="toggleTask(${index})">
+                <span style="${task.done ? 'text-decoration:line-through;color:gray;' : ''}">${task.text}</span>
+                <button class="delete-btn" style="margin-left:auto;" 
+                onclick="deleteTask(${index})">X</button>
+            </div>
+        `;
+    });
+    html += `<div class="fab" onclick="addTask()">+</div>`;
+    document.getElementById("app").innerHTML = html;
+}
+
+function addTask() {
+    const text = prompt("Enter new task:");
+    if (text) {
+        data[currentDate].push({text, done:false});
+        saveData();
+        renderTaskList();
+    }
+}
+
+function deleteTask(index) {
+    if (confirm("Delete this task?")) {
+    data[currentDate].splice(index, 1);
+    saveData();
+    renderTaskList();
+    }
+}
+
+function toggleTask(index) {
+    data[currentDate][index].done = !data[currentDate][index].done;
+    saveData();
+    renderTaskList();
+}
+
+
+/* ---init--- */
+loadData();
+renderDateList();
+</script>
+
+</body>
+</html>
+
+
